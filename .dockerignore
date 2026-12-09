@@ -1,0 +1,13 @@
+.git
+docs
+.env
+.env.*
+.local
+.artifacts
+**/bin
+**/obj
+**/node_modules
+**/dist
+**/test-results
+imports
+tests
