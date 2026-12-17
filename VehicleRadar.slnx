@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/VehicleRadar.Api/VehicleRadar.Api.csproj" />
+    <Project Path="src/VehicleRadar.Infrastructure/VehicleRadar.Infrastructure.csproj" />
+    <Project Path="src/VehicleRadar.Worker/VehicleRadar.Worker.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/VehicleRadar.UnitTests/VehicleRadar.UnitTests.csproj" />
+    <Project Path="tests/VehicleRadar.CollectorTests/VehicleRadar.CollectorTests.csproj" />
+    <Project Path="tests/VehicleRadar.IntegrationTests/VehicleRadar.IntegrationTests.csproj" />
+  </Folder>
+</Solution>

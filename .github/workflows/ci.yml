@@ -1,0 +1,49 @@
+name: Verify Vehicle Radar
+on: [push, pull_request]
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_PASSWORD: local-ci-only
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready --health-interval 3s --health-timeout 3s --health-retries 20
+    env:
+      RADAR_TEST_POSTGRES: Host=localhost;Port=5432;Database=postgres;Username=postgres;Password=local-ci-only
+      RADAR_WORKER_TEST_DB: Host=localhost;Port=5432;Database=vehicle_radar_worker_ci;Username=postgres;Password=local-ci-only
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: '10.0.x' }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - run: PGPASSWORD=local-ci-only createdb -h localhost -U postgres vehicle_radar_worker_ci
+      - run: dotnet restore VehicleRadar.slnx
+      - run: dotnet build VehicleRadar.slnx --no-restore -c Release
+      - run: dotnet test VehicleRadar.slnx --no-build -c Release
+      - run: npm ci && npm run lint && npm run build
+        working-directory: src/VehicleRadar.Web
+      - run: npm ci && npx playwright install --with-deps chromium
+        working-directory: tests/VehicleRadar.EndToEndTests
+      - name: Start the application with the browser-test import directory
+        run: |
+          echo "POSTGRES_PASSWORD=$(openssl rand -hex 24)" >> .env
+          echo "RADAR_ADMIN_EMAIL=owner@example.test" >> .env
+          echo "RADAR_ADMIN_PASSWORD=Vr9!$(openssl rand -hex 20)" >> .env
+          docker compose -f docker-compose.yml -f deploy/compose.test.yml up --build --wait -d
+      - name: Verify browser flows
+        run: |
+          set -a
+          source .env
+          set +a
+          export Admin__Email="$RADAR_ADMIN_EMAIL" Admin__Password="$RADAR_ADMIN_PASSWORD"
+          npm --prefix tests/VehicleRadar.EndToEndTests test
+      - if: always()
+        run: docker compose down
