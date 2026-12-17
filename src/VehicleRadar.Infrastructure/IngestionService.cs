@@ -200,7 +200,8 @@ public sealed class IngestionService(
     private static string Snapshot(Listing x) => JsonSerializer.Serialize(new
     {
         x.Brand, x.Model, x.Version, x.Engine, x.Transmission, x.Fuel, x.Color, x.BodyType, x.ModelYear, x.ManufactureYear,
-        x.Mileage, x.PowerHp, x.Price, x.City, x.State, x.Seller, x.Description, x.OriginalUrl, x.ReferenceCode,
+        x.Mileage, x.PowerHp, Price = x.Price?.ToString("F2", System.Globalization.CultureInfo.InvariantCulture),
+        x.City, x.State, x.Seller, x.Description, x.OriginalUrl, x.ReferenceCode,
         x.Equipment, x.ImageUrls, x.PublishedAt, x.Latitude, x.Longitude, x.Status
     });
 }

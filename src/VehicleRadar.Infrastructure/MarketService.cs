@@ -31,7 +31,8 @@ public sealed class ScoringWeights
     public double Availability { get; set; } = 12;
 }
 
-public sealed class MarketService(RadarDbContext db, TimeProvider clock, IOptions<ScoringWeights> options)
+public sealed class MarketService(RadarDbContext db, TimeProvider clock, IOptions<ScoringWeights> options,
+    IReferencePriceProvider referenceProvider)
 {
     private static readonly MarketComparison EmptyMarket = new(0, null, null, null, null, [], null, false);
 
@@ -39,7 +40,7 @@ public sealed class MarketService(RadarDbContext db, TimeProvider clock, IOption
     {
         var now = clock.GetUtcNow();
         var inventory = await CohortQuery([listing]).AsNoTracking().ToListAsync(ct);
-        var references = await ReferenceQuery([listing], now).AsNoTracking().ToListAsync(ct);
+        var references = await referenceProvider.FindCandidatesAsync([listing], CurrentMonth(now), ct);
         var peers = Comparables(listing, inventory);
         var trend = await TrendAsync(peers, now, ct);
         return Evaluate(listing, peers, references, now, preferences, trend).Analysis;
@@ -65,9 +66,7 @@ public sealed class MarketService(RadarDbContext db, TimeProvider clock, IOption
         });
         var inventory = (await CohortQuery(changed.Concat(former).ToArray()).ToListAsync(ct))
             .Concat(changed).DistinctBy(x => x.Id).ToArray();
-        var references = (await ReferenceQuery(inventory, now).ToListAsync(ct))
-            .Concat(db.ReferencePrices.Local).DistinctBy(x => x.Id)
-            .Where(x => x.Month <= CurrentMonth(now)).ToArray();
+        var references = await referenceProvider.FindCandidatesAsync(inventory, CurrentMonth(now), ct);
         var peerGroups = inventory.ToLookup(x => (x.IsDemo, x.BrandKey, x.ModelKey, x.StateKey));
         var referenceGroups = references.ToLookup(x => (x.IsDemo, x.ModelYear));
 
@@ -81,17 +80,6 @@ public sealed class MarketService(RadarDbContext db, TimeProvider clock, IOption
             listing.ReferenceDifferencePercent = analysis.Reference?.DifferencePercent;
             listing.CommercialScore = analysis.Score.Commercial;
         }
-    }
-
-    private IQueryable<ReferencePrice> ReferenceQuery(IReadOnlyCollection<Listing> listings, DateTimeOffset now)
-    {
-        var brands = listings.Select(x => x.BrandKey).Distinct().ToArray();
-        var models = listings.Select(x => x.ModelKey).Distinct().ToArray();
-        var codes = listings.Select(x => x.ReferenceCode).Where(x => x.Length > 0).Distinct().ToArray();
-        var years = listings.Select(x => x.ModelYear ?? 0).Distinct().ToArray();
-        var month = CurrentMonth(now);
-        return db.ReferencePrices.Where(x => x.Month <= month && years.Contains(x.ModelYear) &&
-            ((brands.Contains(x.BrandKey) && models.Contains(x.ModelKey)) || codes.Contains(x.Code)));
     }
 
     private static DateOnly CurrentMonth(DateTimeOffset now) => new(now.Year, now.Month, 1);

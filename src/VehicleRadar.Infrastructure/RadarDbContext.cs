@@ -127,6 +127,7 @@ public static class RadarInfrastructureRegistration
         if (scoring is not null)
             services.Configure<ScoringWeights>(scoring);
         services.AddScoped<IngestionService>();
+        services.AddScoped<IReferencePriceProvider, ImportedReferencePriceProvider>();
         services.AddScoped<MarketService>();
         services.AddScoped<ReferenceService>();
         services.AddScoped<DuplicateReviewService>();

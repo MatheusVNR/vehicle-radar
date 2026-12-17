@@ -205,7 +205,8 @@ internal static class ListingNormalization
         listing.Price = observation.Price is >= 0.01m and <= 100_000_000 ? Math.Round(observation.Price.Value, 2) : null;
         listing.Latitude = observation.Latitude is >= -90 and <= 90 ? observation.Latitude : null;
         listing.Longitude = observation.Longitude is >= -180 and <= 180 ? observation.Longitude : null;
-        listing.PublishedAt = observation.PublishedAt?.ToUniversalTime();
+        listing.PublishedAt = observation.PublishedAt is { } published
+            ? new DateTimeOffset(published.UtcTicks - published.UtcTicks % 10, TimeSpan.Zero) : null;
         listing.Equipment = (observation.Equipment ?? []).Select(item => Text(item)).Where(item => item.Length > 0)
             .DistinctBy(Key).Take(80).ToArray();
         listing.ImageUrls = (observation.ImageUrls ?? []).Select(Url).Where(url => url.Length > 0)
