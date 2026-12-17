@@ -1,0 +1,8 @@
+{
+  "stock": {
+    "items": [
+      {"id":"fixture-b","make":"Ford","vehicle":"Ka","gross":"19900,00","link":"/listing/fixture-b"},
+      {"id":"fixture-c","make":"Volkswagen","vehicle":"Polo","gross":"consultar","link":"/listing/fixture-c"}
+    ]
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "name": "Vivare Multimarcas",
+  "provider": "html",
+  "endpoint": "https://vivaremultimarcas.com.br/estoque/carros",
+  "isEnabled": false,
+  "intervalMinutes": 1440,
+  "timeoutSeconds": 60,
+  "maxConcurrency": 1,
+  "staleAfterMinutes": 4320,
+  "configuration": {
+    "inventoryIsComplete": false,
+    "maxPages": 1,
+    "requestsPerMinute": 6,
+    "itemSelector": "#meio_conteudo_internas .principal_modulos_mostra",
+    "nextSelector": "#meio_conteudo_paginas > a:last-child",
+    "nextPattern": "^(?:https?://vivaremultimarcas\\.com\\.br)?(/estoque/p/[0-9]+/carros)$",
+    "fields": {
+      "externalId": "#modulo_principal_foto::attr(onclick)",
+      "originalUrl": "#modulo_principal_foto::attr(onclick)",
+      "brand": "#modulo_principal_mm strong",
+      "model": "#modulo_principal_mm strong",
+      "version": "#modulo_principal_mm .texto-14",
+      "manufactureYear": "#modulo_principal_titulo",
+      "modelYear": "#modulo_principal_titulo",
+      "price": "#modulo_principal_titulo > span"
+    },
+    "fieldPatterns": {
+      "externalId": "-([0-9]+)\\.html'$",
+      "originalUrl": "^window\\.location='(/carro/detalhe/[^']+)'$",
+      "brand": "^(LAND ROVER|MERCEDES BENZ|\\S+)\\s+",
+      "model": "^(?:LAND ROVER|MERCEDES BENZ|\\S+)\\s+(.+)$",
+      "manufactureYear": "^([0-9]{4})/[0-9]{4}",
+      "modelYear": "^[0-9]{4}/([0-9]{4})"
+    },
+    "defaults": {
+      "city": "Maringá",
+      "state": "PR",
+      "seller": "Vivare Multimarcas"
+    }
+  }
+}

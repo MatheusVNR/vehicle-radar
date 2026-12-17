@@ -1,0 +1,38 @@
+{
+  "name": "Neo Alves Multimarcas",
+  "provider": "html",
+  "endpoint": "https://neoalvesmultimarcas.com.br/veiculos",
+  "isEnabled": false,
+  "intervalMinutes": 1440,
+  "timeoutSeconds": 60,
+  "maxConcurrency": 1,
+  "staleAfterMinutes": 4320,
+  "configuration": {
+    "inventoryIsComplete": false,
+    "maxPages": 1,
+    "requestsPerMinute": 6,
+    "itemSelector": "#results-holder .result-item",
+    "fields": {
+      "externalId": ".btnDetalhes::attr(href)",
+      "originalUrl": ".btnDetalhes::attr(href)",
+      "brand": ".result-item-title-new",
+      "model": ".result-item-title-new b",
+      "version": ".result-item-sub-title",
+      "manufactureYear": ".result-item-in .col-md-12 > div:first-of-type",
+      "modelYear": ".result-item-in .col-md-12 > div:first-of-type",
+      "mileage": ".result-item-in .col-md-12 > div:nth-of-type(2)",
+      "price": ".result-item-pricing-home .price"
+    },
+    "fieldPatterns": {
+      "externalId": "^/Veiculo/[^/]+/([0-9]+)/detalhes$",
+      "brand": "^(LAND ROVER|MERCEDES BENZ|\\S+)\\s+",
+      "manufactureYear": "^([0-9]{4})/[0-9]{4}",
+      "modelYear": "^[0-9]{4}/([0-9]{4})"
+    },
+    "defaults": {
+      "city": "Maringá",
+      "state": "PR",
+      "seller": "Neo Alves Multimarcas"
+    }
+  }
+}

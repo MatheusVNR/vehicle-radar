@@ -1,0 +1,9 @@
+{
+  "stock": {
+    "items": [
+      {"id":"fixture-a","make":"Fiat","vehicle":"Argo","gross":"R$ 62.900,00","link":"/listing/fixture-a"},
+      {"id":"fixture-b","make":"Ford","vehicle":"Ka","gross":"19900,00","link":"/listing/fixture-b"}
+    ],
+    "next":"?page=2"
+  }
+}
