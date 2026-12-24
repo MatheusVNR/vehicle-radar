@@ -1,7 +1,7 @@
 FROM node:22-alpine AS build
 WORKDIR /code
 COPY src/VehicleRadar.Web/package*.json ./
-RUN npm ci --no-audit --no-fund
+RUN --mount=type=cache,target=/root/.npm npm ci --no-audit --no-fund --maxsockets=5
 COPY src/VehicleRadar.Web/ ./
 RUN npm run build
 
